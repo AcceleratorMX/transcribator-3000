@@ -13,10 +13,14 @@ Download the latest portable version for your operating system from the **[Relea
 1. Extract the archive and launch the application:
 
   **Windows:** Open the extracted `Transcribator-3000` folder and double-click 
+  
   `Transcribator-3000.exe` (keep `_internal` next to the `.exe`).
+  
   **Linux:** Run `./Transcribator-3000` from the extracted `Transcribator-3000` folder.
+  
   **macOS:** Move `Transcribator-3000.app` to your `Applications` folder (or anywhere convenient). Because the app is not signed with an Apple Developer certificate, macOS will block it on the first double-click. To open it:
-    - **Right-click** (or Control-click) `Transcribator-3000.app` -> select **Open** -> click **Open** in the confirmation dialog *(or run `xattr -cr Transcribator-3000.app` in Terminal)*.
+  
+    **Right-click** (or Control-click) `Transcribator-3000.app` -> select **Open** -> click **Open** in the confirmation dialog *(or run `xattr -cr Transcribator-3000.app` in Terminal)*.
 
 > **Note on First Run:** The first time you transcribe a file, the app will automatically download the `large-v3` model weights (~3 GB) from Hugging Face to your local cache (`~/.cache/huggingface/hub/`). Every subsequent run will load the model locally and work completely offline.
 
