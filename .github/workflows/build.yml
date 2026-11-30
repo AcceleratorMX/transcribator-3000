@@ -1,0 +1,82 @@
+name: Build and Release
+
+on:
+  push:
+    branches: [ main, master ]
+    tags: [ 'v*' ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            name: Windows
+            req: requirements-cuda.txt
+            pyinstaller_args: --collect-all customtkinter --collect-all faster_whisper --collect-binaries nvidia.cublas --collect-binaries nvidia.cudnn
+            artifact_path: dist/WhisperTranscriber
+
+          - os: ubuntu-latest
+            name: Linux
+            req: requirements-cuda.txt
+            pyinstaller_args: --collect-all customtkinter --collect-all faster_whisper --collect-binaries nvidia.cublas --collect-binaries nvidia.cudnn
+            artifact_path: dist/WhisperTranscriber
+
+          - os: macos-latest
+            name: macOS
+            req: requirements.txt
+            pyinstaller_args: --collect-all customtkinter --collect-all faster_whisper
+            artifact_path: dist/WhisperTranscriber.app
+
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Install Linux system dependencies
+        if: matrix.os == 'ubuntu-latest'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-tk
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r ${{ matrix.req }}
+
+      - name: Build with PyInstaller
+        run: |
+          pyinstaller --noconfirm --onedir --windowed --name "WhisperTranscriber" ${{ matrix.pyinstaller_args }} transcribator.py
+
+      - name: Archive build
+        shell: bash
+        run: |
+          mkdir -p release_assets
+          if [ "${{ matrix.name }}" == "macOS" ]; then
+            ditto -c -k --sequesterRsrc --keepParent dist/WhisperTranscriber.app release_assets/WhisperTranscriber-macOS.zip
+          else
+            python -m zipfile -c release_assets/WhisperTranscriber-${{ matrix.name }}.zip dist/WhisperTranscriber
+          fi
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: WhisperTranscriber-${{ matrix.name }}
+          path: release_assets/WhisperTranscriber-${{ matrix.name }}.zip
+
+      - name: Publish to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: release_assets/WhisperTranscriber-${{ matrix.name }}.zip
