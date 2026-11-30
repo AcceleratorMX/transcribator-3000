@@ -121,3 +121,19 @@ If you prefer to build the standalone executable locally instead of using GitHub
   ```bash
   pyinstaller --noconfirm --onedir --windowed --name "Transcribator-3000" --collect-all customtkinter --collect-all faster_whisper transcribator.py
   ```
+
+## Uninstalling & Clearing Cached Model (~3 GB)
+
+Because **Transcribator-3000** is distributed as a portable build, it does not register in system add/remove programs. To remove both the app and the downloaded `large-v3` model weights:
+
+1. **Close the application** and delete the extracted `Transcribator-3000` folder (and the downloaded `.zip` archive).
+2. **Delete the cached model folder** (`models--Systran--faster-whisper-large-v3`, or the entire `hub` folder if you do not use Hugging Face models elsewhere):
+   **Windows (PowerShell or `Win + R`):**
+     ```powershell
+     Remove-Item -Recurse -Force "$env:USERPROFILE\.cache\huggingface\hub\models--Systran--faster-whisper-large-v3"
+     ```
+     *(Or open `%USERPROFILE%\.cache\huggingface\hub` in File Explorer and delete the folder manually.)*
+   **macOS / Linux (Terminal):**
+     ```bash
+     rm -rf "$HOME/.cache/huggingface/hub/models--Systran--faster-whisper-large-v3"
+     ```
