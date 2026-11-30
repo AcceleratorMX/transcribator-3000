@@ -57,7 +57,7 @@ class WhisperTranscriberApp(ctk.CTk):
     def __init__(self):
         super().__init__()
 
-        self.title("Whisper Markdown Transcriber (large-v3)")
+        self.title("Transcribator-3000 (large-v3)")
         self.geometry("620x460")
         self.resizable(False, False)
         ctk.set_appearance_mode("dark")
@@ -76,7 +76,7 @@ class WhisperTranscriberApp(ctk.CTk):
 
         header = ctk.CTkLabel(
             self,
-            text="Local Video / Audio Transcription to Markdown",
+            text="Transcribator-3000",
             font=ctk.CTkFont(size=18, weight="bold"),
         )
         header.pack(pady=(18, 12), padx=pad_x, anchor="w")
